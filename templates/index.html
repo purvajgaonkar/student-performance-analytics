@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GPAlytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div style="text-align: center; padding: 50px 0;">
+            <h1 style="font-size: 3em; margin-bottom: 20px;">🎓 GPAlytics</h1>
+            <p style="font-size: 1.2em; color: #6c757d; margin-bottom: 40px;">
+                Intelligent GPA Prediction and Analytics Platform
+            </p>
+            
+            <div style="display: flex; gap: 30px; justify-content: center; margin: 50px 0;">
+                <a href="{{ url_for('login') }}" 
+                   style="background: linear-gradient(135deg, #28a745, #20c997); 
+                          color: white; padding: 20px 40px; text-decoration: none; 
+                          border-radius: 12px; font-size: 1.3em; font-weight: bold;
+                          transition: transform 0.3s ease;">
+                    🎓 Student Portal
+                </a>
+                
+                <a href="{{ url_for('login') }}" 
+                   style="background: linear-gradient(135deg, #007bff, #0056b3); 
+                          color: white; padding: 20px 40px; text-decoration: none; 
+                          border-radius: 12px; font-size: 1.3em; font-weight: bold;
+                          transition: transform 0.3s ease;">
+                    📊 Admin Portal
+                </a>
+            </div>
+
+            <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; margin-top: 40px;">
+                <h3>🚀 Demo Accounts</h3>
+                <div style="display: flex; gap: 40px; justify-content: center; margin-top: 15px;">
+                    <div>
+                        <strong>Student:</strong><br>
+                        Username: <code>student</code><br>
+                        Password: <code>student123</code>
+                    </div>
+                    <div>
+                        <strong>Admin:</strong><br>
+                        Username: <code>admin</code><br>
+                        Password: <code>admin123</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

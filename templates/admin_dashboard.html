@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard - Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container admin-container">
+        <header class="admin-header">
+            <div class="header-content">
+                <h1>📊 Student Performance Analytics</h1>
+                <p class="admin-subtitle">Comprehensive GPA Analysis & Predictive Insights</p>
+            </div>
+            <div class="user-info">
+                <div>Welcome, <strong>{{ username }}</strong></div>
+                <div class="department">Administrator</div>
+                <div class="user-actions">
+                    <a href="{{ url_for('home') }}" style="background: #6c757d; padding: 8px 15px;">Home</a>
+                    <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Overview Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-number">{{ analytics.total_students if analytics.success else '0' }}</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-number">{{ analytics.avg_gpa if analytics.success else '0.0' }}</div>
+                <div class="stat-label">Average GPA</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-number">{{ total_predictions }}</div>
+                <div class="stat-label">Total Predictions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-number">{{ completed_predictions }}</div>
+                <div class="stat-label">Verified Results</div>
+            </div>
+        </div>
+
+        {% if not analytics.success %}
+        <div class="error-message">
+            <h3>⚠️ Analytics Data Unavailable</h3>
+            <p>Student performance data could not be loaded. Using demo data for display.</p>
+        </div>
+        {% endif %}
+
+        <!-- GPA Distribution Chart -->
+        <div class="analytics-section">
+            <h2>📊 GPA Distribution Analysis</h2>
+            <p class="section-description">Overall student performance distribution across the dataset</p>
+            <div style="height: 400px; margin-top: 20px;">
+                <canvas id="gpaDistributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Feature Importance -->
+<!-- Feature Importance -->
+<div class="analytics-section">
+    <h2>🔍 Feature Importance Analysis</h2>
+    <p class="section-description">Key factors influencing GPA predictions based on ML model</p>
+    <div class="feature-importance">
+        {% if analytics.success and analytics.feature_importance %}
+            {% for feature, importance in analytics.feature_importance.items() %}
+            <div class="feature-bar">
+                <div class="feature-name">{{ feature.replace('_', ' ').title() }}</div>
+                <div class="bar-container">
+                    <div class="bar-fill" style="width: {{ importance * 100 }}%;">
+                        <span class="bar-text">{{ "%.1f"|format(importance * 100) }}%</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 40px; color: #6c757d;">
+                <p>📊 Feature importance data not available</p>
+                <p><small>This could be due to model configuration or data issues</small></p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+        <!-- Performance Clusters -->
+        <div class="analytics-section">
+            <h2>🎯 Student Performance Clusters</h2>
+            <p class="section-description">Automatically identified student segments using K-Means clustering</p>
+            <div class="clusters-grid">
+                {% for cluster_id, cluster_data in analytics.clusters.items() %}
+                <div class="cluster-card cluster-{{ loop.index0 }}">
+                    <div class="cluster-header">
+                        <h4>
+                            {% if loop.index0 == 0 %}🚀 High Performers
+                            {% elif loop.index0 == 1 %}📚 Average Performers  
+                            {% else %}💡 Needs Support{% endif %}
+                        </h4>
+                        <span class="cluster-size">{{ cluster_data.count }} students</span>
+                    </div>
+                    <div class="cluster-stats">
+                        <div class="cluster-stat">
+                            <span class="stat-label">Avg GPA:</span>
+                            <span class="stat-value">{{ cluster_data.avg_gpa }}</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="stat-label">Study Hours:</span>
+                            <span class="stat-value">{{ cluster_data.avg_study_hours }}h/week</span>
+                        </div>
+                        <div class="cluster-stat">
+                            <span class="stat-label">Attendance:</span>
+                            <span class="stat-value">{{ "%.1f"|format(cluster_data.avg_attendance * 100) }}%</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Correlation Analysis -->
+        <div class="analytics-section">
+            <h2>🔗 Feature Correlations with GPA</h2>
+            <p class="section-description">How different factors correlate with academic performance</p>
+            <div class="correlations-grid">
+                {% for feature, correlation in analytics.correlations.items() %}
+                <div class="correlation-item">
+                    <span class="correlation-feature">{{ feature.replace('_', ' ').title() }}</span>
+                    <div class="correlation-display">
+                        <div class="correlation-bar {{ 'positive' if correlation > 0 else 'negative' }}" 
+                             style="width: {{ correlation * 100 }}px;"></div>
+                        <span class="correlation-value {{ 'positive' if correlation > 0 else 'negative' }}">
+                            {{ "%.3f"|format(correlation) }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Predictions -->
+        <div class="history-section">
+            <h2>📋 Recent Student Predictions</h2>
+            {% if recent_predictions %}
+            <div class="table-container">
+                <table class="gpa-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Predicted GPA</th>
+                            <th>Actual GPA</th>
+                            <th>Difference</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in recent_predictions %}
+                        <tr>
+                            <td>{{ pred.student }}</td>
+                            <td class="predicted">{{ pred.predicted }}</td>
+                            <td class="actual">{{ pred.actual if pred.actual else 'Pending' }}</td>
+                            <td>
+                                {% if pred.actual %}
+                                    {% set diff = pred.actual - pred.predicted %}
+                                    <span class="difference {{ 'positive' if diff > 0 else 'negative' if diff < 0 else 'neutral' }}">
+                                        {{ "%+.2f"|format(diff) }}
+                                    </span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if pred.actual %}
+                                    <span class="status-completed">✅ Verified</span>
+                                {% else %}
+                                    <span class="status-pending">⏳ Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ pred.timestamp }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>📝 No predictions recorded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+        <!-- Downloadable Charts Section -->
+<div class="analytics-section">
+    <h2>📥 Download Analytics Reports</h2>
+    <p class="section-description">Download high-quality charts and graphs for your presentations and reports</p>
+    
+    <div class="download-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+        <a href="{{ url_for('download_gpa_distribution') }}" class="download-btn" style="display: block; background: #28a745; color: white; padding: 15px; text-align: center; border-radius: 8px; text-decoration: none; transition: transform 0.3s ease;">
+            📊 GPA Distribution
+        </a>
+        
+        <a href="{{ url_for('download_feature_importance') }}" class="download-btn" style="display: block; background: #007bff; color: white; padding: 15px; text-align: center; border-radius: 8px; text-decoration: none; transition: transform 0.3s ease;">
+            🔍 Feature Importance
+        </a>
+        
+        <a href="{{ url_for('download_correlation_heatmap') }}" class="download-btn" style="display: block; background: #6f42c1; color: white; padding: 15px; text-align: center; border-radius: 8px; text-decoration: none; transition: transform 0.3s ease;">
+            🔗 Correlation Heatmap
+        </a>
+        
+        <a href="{{ url_for('download_performance_trends') }}" class="download-btn" style="display: block; background: #fd7e14; color: white; padding: 15px; text-align: center; border-radius: 8px; text-decoration: none; transition: transform 0.3s ease;">
+            📈 Performance Trends
+        </a>
+        
+        <a href="{{ url_for('download_cluster_analysis') }}" class="download-btn" style="display: block; background: #e83e8c; color: white; padding: 15px; text-align: center; border-radius: 8px; text-decoration: none; transition: transform 0.3s ease;">
+            🎯 Cluster Analysis
+        </a>
+        
+        <a href="{{ url_for('download_all_charts') }}" class="download-btn" style="display: block; background: #20c997; color: white; padding: 15px; text-align: center; border-radius: 8px; text-decoration: none; font-weight: bold; transition: transform 0.3s ease;">
+            💾 Download All Charts (ZIP)
+        </a>
+    </div>
+    
+    <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+        <h4>📋 Chart Descriptions:</h4>
+        <ul style="color: #495057; line-height: 1.6;">
+            <li><strong>GPA Distribution:</strong> Shows how students are distributed across different GPA ranges</li>
+            <li><strong>Feature Importance:</strong> Displays which factors most influence GPA predictions</li>
+            <li><strong>Correlation Heatmap:</strong> Visualizes relationships between different academic metrics</li>
+            <li><strong>Performance Trends:</strong> Tracks GPA and prediction trends over time</li>
+            <li><strong>Cluster Analysis:</strong> Shows student segmentation based on performance patterns</li>
+        </ul>
+    </div>
+</div>
+    </div>
+
+    <script>
+        // GPA Distribution Chart
+        const gpaCtx = document.getElementById('gpaDistributionChart').getContext('2d');
+        const gpaChart = new Chart(gpaCtx, {
+            type: 'bar',
+            data: {
+                labels: ['0.0-1.0', '1.0-2.0', '2.0-2.5', '2.5-3.0', '3.0-3.5', '3.5-4.0'],
+                datasets: [{
+                    label: 'Number of Students',
+                    data: {{ analytics.gpa_distribution|tojson }},
+                    backgroundColor: [
+                        '#dc3545', '#ffc107', '#fd7e14', '#20c997', '#007bff', '#28a745'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Number of Students'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'GPA Range'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
